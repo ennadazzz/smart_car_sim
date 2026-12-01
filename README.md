@@ -66,22 +66,23 @@ pip3 install ultralytics
 
 ## 2. 编译
 
+本仓库**本身就是一个 ROS 功能包**（`package.xml` 在仓库根）。把它放进任意 catkin 工作空间的 `src/` 下编译即可：
+
 ```bash
 mkdir -p ~/catkin_ws/src
 cd ~/catkin_ws/src
-git clone <你的仓库地址> smart_car_sim      # 或把本 smart_car_sim 文件夹放进 src/
+git clone <你的仓库地址> smart_car_sim      # 克隆后即 ~/catkin_ws/src/smart_car_sim 就是功能包本身
 cd ~/catkin_ws
 catkin_make
 source devel/setup.bash
 ```
 
-> 工程目录结构：仓库根 = catkin 工作空间，源码在 `src/smart_car_sim`。
-> 如果你更习惯把包直接放进 `~/catkin_ws/src/`，把 `src/smart_car_sim` 整个拷进去即可。
+> 目录就是 `工作空间/src/smart_car_sim/{package.xml, launch, urdf ...}`，**没有多余的 src 嵌套层**。
 
 给脚本加可执行权限（克隆后若权限丢失）：
 
 ```bash
-chmod +x src/smart_car_sim/scripts/*.py
+chmod +x ~/catkin_ws/src/smart_car_sim/scripts/*.py
 ```
 
 ---
@@ -191,7 +192,7 @@ git clone https://github.com/<你的用户名>/smart_car_sim.git
 cd ~/catkin_ws
 catkin_make
 source devel/setup.bash
-chmod +x src/smart_car_sim/scripts/*.py
+chmod +x ~/catkin_ws/src/smart_car_sim/scripts/*.py
 roslaunch smart_car_sim full_demo.launch
 ```
 
@@ -212,20 +213,21 @@ roslaunch smart_car_sim full_demo.launch
 
 ## 8. 目录结构
 
+仓库根**就是 ROS 功能包**（不再有 `src/` 嵌套层）：
+
 ```
-smart_car_sim/                     # 仓库根 = catkin workspace
+smart_car_sim/                     # 仓库根 = ROS 功能包 (package.xml 在根)
+├── package.xml  CMakeLists.txt  model.config
 ├── README.md  LICENSE  .gitignore  .gitattributes
-└── src/smart_car_sim/             # ROS 功能包
-    ├── package.xml  CMakeLists.txt  model.config
-    ├── launch/    sim · navigation · perception · line_follow · patrol · full_demo
-    ├── urdf/      smart_car.urdf.xacro      # 小车 + 雷达 + 摄像头 + 差速驱动
-    ├── worlds/    arena.world               # 竞赛场地
-    ├── maps/      arena.pgm / arena.yaml    # 与场地一致的栅格地图
-    ├── config/    costmap_* / amcl_params / base_local_planner / rviz/sim.rviz
-    ├── materials/ scripts/arena.material  textures/*.png   # 蓝地垫赛道/水果牌/二维码
-    ├── scripts/   yolo_detector · qr_detector · line_follower · lidar_navigator
-    ├── tools/     gen_assets.py · gen_map.py   # 重新生成贴图/地图
-    └── docs/      simulation_preview.png
+├── launch/    sim · navigation · perception · line_follow · patrol · full_demo
+├── urdf/      smart_car.urdf.xacro      # 小车 + 雷达 + 摄像头 + 差速驱动
+├── worlds/    arena.world               # 竞赛场地
+├── maps/      arena.pgm / arena.yaml    # 与场地一致的栅格地图
+├── config/    costmap_* / amcl_params / base_local_planner / rviz/sim.rviz
+├── materials/ scripts/arena.material  textures/*.png   # 蓝地垫赛道/水果牌/二维码
+├── scripts/   yolo_detector · qr_detector · line_follower · lidar_navigator
+├── tools/     gen_assets.py · gen_map.py   # 重新生成贴图/地图
+└── docs/      simulation_preview.png
 ```
 
 ---
