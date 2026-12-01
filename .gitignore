@@ -1,0 +1,26 @@
+# catkin / build
+build/
+devel/
+install/
+logs/
+.catkin_workspace
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# model weights / caches (downloaded by ultralytics on first run)
+*.pt
+*.onnx
+*.engine
+yolo*/
+runs/
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

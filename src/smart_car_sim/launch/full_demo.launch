@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+  full_demo.launch : everything at once.
+    - Gazebo arena + smart car (LiDAR + camera)
+    - LiDAR autonomous navigation (AMCL + move_base)
+    - YOLO object recognition
+    - QR code recognition
+    - autonomous patrol (optional)
+  (Visual line following is a separate mode: line_follow.launch)
+-->
+<launch>
+  <arg name="rviz" default="true"/>
+  <arg name="patrol" default="true"/>
+  <arg name="use_yolo" default="true"/>
+
+  <include file="$(find smart_car_sim)/launch/navigation.launch">
+    <arg name="rviz" value="false"/>
+  </include>
+
+  <node name="yolo_detector" pkg="smart_car_sim" type="yolo_detector.py" output="screen">
+    <param name="model" value="yolov8n.pt"/>
+    <param name="use_yolo" value="$(arg use_yolo)"/>
+    <param name="conf" value="0.30"/>
+  </node>
+  <node name="qr_detector" pkg="smart_car_sim" type="qr_detector.py" output="screen"/>
+
+  <node if="$(arg patrol)" name="lidar_navigator" pkg="smart_car_sim" type="lidar_navigator.py" output="screen">
+    <param name="loop" value="true"/>
+    <rosparam param="waypoints">[
+      [-4.5, 0.0], [-3.0, -3.0], [0.5, -3.2], [1.8, 0.0],
+      [4.3, 0.0], [4.3, -3.0], [1.8, -1.5], [1.8, 3.0], [4.3, 3.0]
+    ]</rosparam>
+  </node>
+
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_car_sim)/config/rviz/sim.rviz"/>
+</launch>

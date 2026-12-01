@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>smart_car_sim</name>
+  <version>1.0.0</version>
+  <description>
+    ROS1 Noetic Gazebo simulation of a smart car competition arena:
+    LiDAR autonomous navigation, YOLO object recognition, QR code
+    recognition and visual line following. Car carries a 360deg LiDAR
+    and a front camera.
+  </description>
+
+  <maintainer email="you@example.com">smart_car_sim</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>image_transport</depend>
+  <depend>actionlib</depend>
+  <depend>move_base_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>tf</depend>
+
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>move_base</exec_depend>
+  <exec_depend>amcl</exec_depend>
+  <exec_depend>map_server</exec_depend>
+  <exec_depend>base_local_planner</exec_depend>
+  <exec_depend>rviz</exec_depend>
+  <exec_depend>gazebo_plugins</exec_depend>
+
+  <export>
+    <gazebo_ros gazebo_model_path="${prefix}/.."/>
+    <gazebo_ros gazebo_media_path="${prefix}"/>
+  </export>
+</package>

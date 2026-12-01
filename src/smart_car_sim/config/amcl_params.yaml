@@ -1,0 +1,30 @@
+# amcl_params.yaml
+use_map_topic: true
+odom_frame_id: odom
+base_frame_id: base_link
+global_frame_id: map
+scan_topic: /scan
+
+# particle filter
+min_particles: 200
+max_particles: 1200
+kld_err: 0.02
+kld_z: 0.99
+update_min_d: 0.10
+update_min_a: 0.10
+resample_interval: 1
+transform_tolerance: 0.5
+recovery_alpha_slow: 0.0
+recovery_alpha_fast: 0.0
+
+# laser model
+laser_model_type: likelihood_field
+laser_likelihood_max_dist: 2.0
+laser_max_range: 8.0
+laser_min_range: 0.10
+
+# odom noise
+odom_alpha1: 0.2
+odom_alpha2: 0.2
+odom_alpha3: 0.2
+odom_alpha4: 0.2

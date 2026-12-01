@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!--
+  sim.launch : start Gazebo + the arena + the smart car (LiDAR + camera).
+  Robot: diff-drive, LiDAR on /scan, camera on /camera/image_raw.
+-->
+<launch>
+  <arg name="world"  default="$(find smart_car_sim)/worlds/arena.world"/>
+  <arg name="gui"    default="true"/>
+  <arg name="rviz"   default="false"/>
+  <arg name="x"      default="-3.4"/>
+  <arg name="y"      default="0.0"/>
+  <arg name="z"      default="0.10"/>
+  <arg name="yaw"    default="0.0"/>
+
+  <!-- IMPORTANT: export Gazebo search paths BEFORE gzserver starts,
+       so model://smart_car_sim/materials/... textures resolve. -->
+  <env name="GAZEBO_MODEL_PATH"
+       value="$(find smart_car_sim)/..:$(optenv GAZEBO_MODEL_PATH)"/>
+  <env name="GAZEBO_RESOURCE_PATH"
+       value="$(find smart_car_sim)/materials:$(optenv GAZEBO_RESOURCE_PATH)"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="false"/>
+    <arg name="debug" value="false"/>
+  </include>
+
+  <!-- robot description -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro --inorder $(find smart_car_sim)/urdf/smart_car.urdf.xacro"/>
+
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="false"/>
+  </node>
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+
+  <!-- spawn the car -->
+  <node name="spawn_smart_car" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -param robot_description -model smart_car -x $(arg x) -y $(arg y) -z $(arg z) -Y $(arg yaw)"/>
+
+  <!-- optional rviz -->
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_car_sim)/config/rviz/sim.rviz"/>
+</launch>

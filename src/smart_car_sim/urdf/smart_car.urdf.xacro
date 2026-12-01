@@ -1,0 +1,242 @@
+<?xml version="1.0"?>
+<!--
+  smart_car.urdf.xacro
+  A small black 4-wheel competition car with a 360 deg LiDAR and a front camera,
+  matching the "智能汽车" robot seen in the reference video.
+  Platform: ROS1 Noetic + Gazebo (gazebo_ros 11.x)
+-->
+<robot name="smart_car" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ======================= parameters ======================= -->
+  <xacro:property name="PI" value="3.14159265358979"/>
+  <xacro:property name="body_x" value="0.30"/>
+  <xacro:property name="body_y" value="0.22"/>
+  <xacro:property name="body_z" value="0.09"/>
+  <xacro:property name="body_z0" value="0.09"/>      <!-- height of body centre -->
+
+  <xacro:property name="wheel_r" value="0.05"/>
+  <xacro:property name="wheel_w" value="0.03"/>
+  <xacro:property name="wheel_x" value="0.10"/>
+  <xacro:property name="wheel_y" value="0.11"/>
+  <xacro:property name="wheel_sep" value="0.22"/>
+
+  <!-- inertial helper -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12.0}" ixy="0" ixz="0"
+               iyy="${m*(x*x+z*z)/12.0}" iyz="0"
+               izz="${m*(x*x+y*y)/12.0}"/>
+    </inertial>
+  </xacro:macro>
+  <xacro:macro name="cyl_inertia" params="m r h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12.0}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r+h*h)/12.0}" iyz="0"
+               izz="${m*r*r/2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ======================= base_link ======================= -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="${body_x} ${body_y} ${body_z}"/></geometry>
+      <material name="car_black"><color rgba="0.08 0.08 0.10 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="${body_x} ${body_y} ${body_z}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="1.2" x="${body_x}" y="${body_y}" z="${body_z}"/>
+  </link>
+  <gazebo reference="base_link">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+
+  <!-- top ring / emblem (visual only) -->
+  <link name="emblem_link">
+    <visual>
+      <origin xyz="0 0 0.006" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.045" length="0.012"/></geometry>
+      <material name="emblem"><color rgba="0.9 0.9 0.9 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="emblem_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="emblem_link"/>
+    <origin xyz="0 0 ${body_z/2.0}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ======================= wheels ======================= -->
+  <xacro:macro name="wheel" params="name x_off y_off mu:=0.9">
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+        <material name="wheel_black"><color rgba="0.05 0.05 0.05 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+      <xacro:cyl_inertia m="0.15" r="${wheel_r}" h="${wheel_w}"/>
+    </link>
+    <gazebo reference="${name}_link">
+      <material>Gazebo/Black</material>
+      <mu1>${mu}</mu1>
+      <mu2>${mu}</mu2>
+    </gazebo>
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x_off} ${y_off} ${wheel_r - body_z0}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:wheel name="left_rear"   x_off="${-wheel_x}" y_off="${wheel_y}"  mu="0.9"/>
+  <xacro:wheel name="left_front"  x_off="${wheel_x}"  y_off="${wheel_y}"  mu="0.2"/>
+  <xacro:wheel name="right_rear"  x_off="${-wheel_x}" y_off="${-wheel_y}" mu="0.9"/>
+  <xacro:wheel name="right_front" x_off="${wheel_x}"  y_off="${-wheel_y}" mu="0.2"/>
+
+  <!-- ======================= LiDAR ======================= -->
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.045"/></geometry>
+      <material name="lidar_blue"><color rgba="0.0 0.6 0.8 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.035" length="0.045"/></geometry>
+    </collision>
+    <xacro:cyl_inertia m="0.05" r="0.035" h="0.045"/>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${body_z/2.0 + 0.05}" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="lidar_link">
+    <material>Gazebo/SkyBlue</material>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor type="ray" name="lidar_sensor">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1.0</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.10</min>
+          <max>8.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="lidar_controller" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- ======================= Camera ======================= -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.05 0.04"/></geometry>
+      <material name="cam_black"><color rgba="0.02 0.02 0.02 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.05 0.04"/></geometry>
+    </collision>
+    <xacro:box_inertia m="0.03" x="0.02" y="0.05" z="0.04"/>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${body_x/2.0 + 0.01} 0 ${body_z/2.0 - 0.01}" rpy="0 0.18 0"/>
+  </joint>
+  <gazebo reference="camera_link">
+    <material>Gazebo/Black</material>
+  </gazebo>
+
+  <gazebo reference="camera_link">
+    <sensor type="camera" name="camera_sensor">
+      <update_rate>30</update_rate>
+      <visualize>false</visualize>
+      <camera>
+        <horizontal_fov>1.20</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>30.0</far>
+        </clip>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.005</stddev>
+        </noise>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>image_raw:=image_raw</remapping>
+          <remapping>camera_info:=camera_info</remapping>
+        </ros>
+        <camera_name>camera</camera_name>
+        <frame_name>camera_link</frame_name>
+        <hack_baseline>0.07</hack_baseline>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <!-- ======================= Differential drive ======================= -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <namespace>/</namespace>
+      </ros>
+      <update_rate>30</update_rate>
+      <left_joint>left_rear_joint</left_joint>
+      <right_joint>right_rear_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_diameter>${2*wheel_r}</wheel_diameter>
+      <max_wheel_torque>4.0</max_wheel_torque>
+      <max_wheel_acceleration>8.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+
+</robot>

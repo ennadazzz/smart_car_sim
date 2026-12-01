@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  patrol.launch : autonomous LiDAR navigation patrol.
+  Starts navigation + a node that cycles move_base goals around the arena.
+-->
+<launch>
+  <arg name="rviz" default="true"/>
+  <arg name="loop" default="true"/>
+  <include file="$(find smart_car_sim)/launch/navigation.launch">
+    <arg name="rviz" value="$(arg rviz)"/>
+  </include>
+
+  <node name="lidar_navigator" pkg="smart_car_sim" type="lidar_navigator.py" output="screen">
+    <param name="loop" value="$(arg loop)"/>
+    <!-- waypoints in the map frame (world coordinates), m -->
+    <rosparam param="waypoints">[
+      [-4.5, 0.0],
+      [-3.0, -3.0],
+      [0.5, -3.2],
+      [1.8, 0.0],
+      [4.3, 0.0],
+      [4.3, -3.0],
+      [1.8, -1.5],
+      [1.8, 3.0],
+      [4.3, 3.0]
+    ]</rosparam>
+  </node>
+</launch>

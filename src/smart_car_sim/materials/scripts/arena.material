@@ -1,0 +1,101 @@
+// arena.material - OGRE material definitions for the smart_car_sim arena
+// Textures live in ../textures/ and are resolved through GAZEBO_RESOURCE_PATH.
+
+material Arena/Floor
+{
+  technique
+  {
+    pass
+    {
+      ambient 1.0 1.0 1.0 1.0
+      diffuse 1.0 1.0 1.0 1.0
+      specular 0.05 0.05 0.05 1.0 8.0
+      texture_unit
+      {
+        texture arena_floor.png
+        filtering trilinear
+        scale 1 1
+      }
+    }
+  }
+}
+
+material Arena/Wall
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.10 0.10 0.12 1.0
+      diffuse 0.12 0.12 0.14 1.0
+      specular 0.10 0.10 0.10 1.0 10.0
+    }
+  }
+}
+
+material Fruit/Apple
+{
+  technique { pass {
+    ambient 1.0 1.0 1.0 1.0
+    diffuse 1.0 1.0 1.0 1.0
+    specular 0.1 0.1 0.1 1.0 8.0
+    texture_unit { texture fruit_apple.png  filtering trilinear }
+  } }
+}
+
+material Fruit/Banana
+{
+  technique { pass {
+    ambient 1.0 1.0 1.0 1.0
+    diffuse 1.0 1.0 1.0 1.0
+    specular 0.1 0.1 0.1 1.0 8.0
+    texture_unit { texture fruit_banana.png  filtering trilinear }
+  } }
+}
+
+material Fruit/Broccoli
+{
+  technique { pass {
+    ambient 1.0 1.0 1.0 1.0
+    diffuse 1.0 1.0 1.0 1.0
+    specular 0.1 0.1 0.1 1.0 8.0
+    texture_unit { texture fruit_broccoli.png  filtering trilinear }
+  } }
+}
+
+material Fruit/Tomato
+{
+  technique { pass {
+    ambient 1.0 1.0 1.0 1.0
+    diffuse 1.0 1.0 1.0 1.0
+    specular 0.1 0.1 0.1 1.0 8.0
+    texture_unit { texture fruit_tomato.png  filtering trilinear }
+  } }
+}
+
+material Sign/QR1
+{
+  technique { pass {
+    ambient 1.0 1.0 1.0 1.0
+    diffuse 1.0 1.0 1.0 1.0
+    texture_unit { texture qr_sign_1.png  filtering trilinear }
+  } }
+}
+
+material Sign/QR2
+{
+  technique { pass {
+    ambient 1.0 1.0 1.0 1.0
+    diffuse 1.0 1.0 1.0 1.0
+    texture_unit { texture qr_sign_2.png  filtering trilinear }
+  } }
+}
+
+material Arena/RedBall
+{
+  technique { pass {
+    ambient 1.0 0.15 0.15 1.0
+    diffuse 0.9 0.1 0.1 1.0
+    specular 0.5 0.5 0.5 1.0 20.0
+  } }
+}

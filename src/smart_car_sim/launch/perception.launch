@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<!--
+  perception.launch : YOLO object recognition + QR code recognition on the camera.
+  Open RViz / rqt_image_view to see the annotated streams:
+    /yolo/detections_image   (YOLO boxes + labels)
+    /qr/detections_image     (QR code box + decoded text)
+-->
+<launch>
+  <arg name="rviz" default="true"/>
+  <arg name="yolo_model" default="yolov8n.pt"/>
+  <arg name="use_yolo" default="true"/>
+
+  <node name="yolo_detector" pkg="smart_car_sim" type="yolo_detector.py" output="screen">
+    <param name="model" value="$(arg yolo_model)"/>
+    <param name="use_yolo" value="$(arg use_yolo)"/>
+    <param name="conf" value="0.30"/>
+    <param name="image_topic" value="/camera/image_raw"/>
+  </node>
+
+  <node name="qr_detector" pkg="smart_car_sim" type="qr_detector.py" output="screen">
+    <param name="image_topic" value="/camera/image_raw"/>
+  </node>
+
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_car_sim)/config/rviz/sim.rviz"/>
+</launch>

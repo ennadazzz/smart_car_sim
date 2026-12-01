@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!--
+  navigation.launch : sim + map_server + AMCL + move_base (LiDAR autonomous navigation).
+  Sends goals from RViz ("2D Nav Goal") or run patrol.launch for automatic patrol.
+-->
+<launch>
+  <arg name="rviz" default="true"/>
+  <include file="$(find smart_car_sim)/launch/sim.launch">
+    <arg name="rviz" value="false"/>
+  </include>
+
+  <!-- static map (generated from arena.world) -->
+  <node name="map_server" pkg="map_server" type="map_server"
+        args="$(find smart_car_sim)/maps/arena.yaml"/>
+
+  <!-- AMCL localization -->
+  <node name="amcl" pkg="amcl" type="amcl" output="screen">
+    <rosparam file="$(find smart_car_sim)/config/amcl_params.yaml" command="load"/>
+    <param name="initial_pose_x" value="-3.4"/>
+    <param name="initial_pose_y" value="0.0"/>
+    <param name="initial_pose_a" value="0.0"/>
+  </node>
+
+  <!-- move_base -->
+  <node name="move_base" pkg="move_base" type="move_base" respawn="false" output="screen">
+    <rosparam file="$(find smart_car_sim)/config/costmap_common_params.yaml" command="load" ns="global_costmap"/>
+    <rosparam file="$(find smart_car_sim)/config/costmap_common_params.yaml" command="load" ns="local_costmap"/>
+    <rosparam file="$(find smart_car_sim)/config/global_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find smart_car_sim)/config/local_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find smart_car_sim)/config/base_local_planner_params.yaml" command="load"/>
+    <param name="base_local_planner" value="base_local_planner/TrajectoryPlannerROS"/>
+  </node>
+
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_car_sim)/config/rviz/sim.rviz"/>
+</launch>

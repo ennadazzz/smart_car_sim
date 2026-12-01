@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!--
+  line_follow.launch : visual line following.
+  The car follows the white track on the blue mat using the camera.
+  NOTE: do not run navigation.launch at the same time (both publish /cmd_vel).
+-->
+<launch>
+  <arg name="rviz" default="true"/>
+  <arg name="linear_speed" default="0.22"/>
+  <include file="$(find smart_car_sim)/launch/sim.launch">
+    <arg name="rviz" value="false"/>
+  </include>
+
+  <node name="line_follower" pkg="smart_car_sim" type="line_follower.py" output="screen">
+    <param name="image_topic" value="/camera/image_raw"/>
+    <param name="linear_speed" value="$(arg linear_speed)"/>
+    <param name="kp" value="1.2"/>
+    <param name="kd" value="0.3"/>
+  </node>
+
+  <node if="$(arg rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find smart_car_sim)/config/rviz/sim.rviz"/>
+</launch>
